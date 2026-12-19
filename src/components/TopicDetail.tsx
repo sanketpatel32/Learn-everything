@@ -150,15 +150,19 @@ interface TopicDetailProps {
 }
 
 export function TopicDetail({ topicId, onClose }: TopicDetailProps) {
-  const [mounted, setMounted] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const content = topicId ? topicContent[topicId] : null;
   const fallbackVideoUrl = topicId ? topicVideoLinks[topicId] : undefined;
   const videoUrl = content?.videoUrl ?? fallbackVideoUrl;
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
+    if (!topicId) return;
+    function handleKey(event: KeyboardEvent) {
+      if (event.key === 'Escape') onClose();
+    }
+    document.addEventListener('keydown', handleKey);
+    return () => document.removeEventListener('keydown', handleKey);
+  }, [topicId, onClose]);
 
   // Lock body scroll when panel is open
   useEffect(() => {
@@ -175,7 +179,7 @@ export function TopicDetail({ topicId, onClose }: TopicDetailProps) {
     };
   }, [topicId]);
 
-  if (!mounted) return null;
+  if (typeof document === 'undefined') return null;
 
   const panel = (
     <AnimatePresence mode="wait">
@@ -313,7 +317,7 @@ export function TopicDetail({ topicId, onClose }: TopicDetailProps) {
                     </div>
                     <div className="relative space-y-2">
                        <div className="absolute left-[19px] top-4 bottom-4 w-[2px] bg-gradient-to-b from-primary/50 via-slate-800 to-transparent" />
-                      {content.tutorialSteps.map((step, idx) => (
+                      {content.tutorialSteps.map((step) => (
                         <div key={step.title} className="relative pl-12 group/step py-4 hover:bg-white/[0.02] rounded-2xl transition-colors">
                           <div className="absolute left-[14px] top-[26px] w-3 h-3 rounded-full bg-slate-900 border-2 border-primary/50 group-hover/step:scale-125 transition-transform shadow-[0_0_10px_rgba(99,102,241,0.5)]" />
                           <h4 className="text-white font-bold mb-2 text-lg">{step.title}</h4>
@@ -455,5 +459,5 @@ export function TopicDetail({ topicId, onClose }: TopicDetailProps) {
     </AnimatePresence>
   );
 
-  return mounted ? createPortal(panel, document.body) : null;
+  return createPortal(panel, document.body);
 }

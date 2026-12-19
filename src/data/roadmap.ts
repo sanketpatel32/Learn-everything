@@ -16,9 +16,10 @@ export const dsaRoadmap: RoadmapItem = {
       label: '1. Core Data Structures',
       children: [
         {
-          id: 'dsa_arrays',
+          id: 'dsa_arrays_group',
           label: 'Arrays & Strings',
           children: [
+            { id: 'dsa_arrays', label: 'Arrays & Strings Overview' },
             { id: 'dsa_slidewin', label: 'Sliding Window' },
             { id: 'dsa_slidewin_variants', label: 'Sliding Window Variants' },
             { id: 'dsa_twoptr', label: 'Two Pointers' },

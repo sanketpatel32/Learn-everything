@@ -3,10 +3,11 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, Lock } from 'lucide-react';
+import type { RoadmapItem } from '@/data/roadmap';
 import { cn } from '@/lib/utils';
 
 interface SimpleRoadmapProps {
-  data: any;
+  data: RoadmapItem;
   depth?: number;
   onSelect?: (id: string) => void;
 }
@@ -15,18 +16,9 @@ export function SimpleRoadmap({ data, depth = 0, onSelect }: SimpleRoadmapProps)
   const [isExpanded, setIsExpanded] = useState(depth < 1); // Expand first level by default
   const hasChildren = data.children && data.children.length > 0;
 
-  const handleNodeClick = (e: React.MouseEvent) => {
-    if (data.isComingSoon) return;
-    
-    // Toggle expansion if it has children
-    if (hasChildren) {
-      setIsExpanded(!isExpanded);
-    }
-    
-    // Trigger selection ONLY if it's a leaf node
-    if (!hasChildren) {
-      onSelect?.(data.id);
-    }
+  const handleNodeClick = () => {
+    if (hasChildren) setIsExpanded(open => !open);
+    else onSelect?.(data.id);
   };
 
   return (
@@ -41,12 +33,19 @@ export function SimpleRoadmap({ data, depth = 0, onSelect }: SimpleRoadmapProps)
           !data.isComingSoon && "cursor-pointer hover:border-primary/30 hover:shadow-[0_0_20px_rgba(99,102,241,0.15)]",
           data.isComingSoon && "opacity-50 grayscale"
         )}
-        onClick={handleNodeClick}
       >
-        <div className="flex-1 space-y-1 overflow-hidden min-w-0">
+        <div className="flex-1 space-y-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <h3 className="font-bold text-white text-sm sm:text-base tracking-tight group-hover:text-primary transition-colors break-words">
-              {data.label}
+              <button
+                type="button"
+                className="text-left after:absolute after:inset-0 after:z-10 after:cursor-pointer"
+                disabled={data.isComingSoon}
+                aria-expanded={hasChildren ? isExpanded : undefined}
+                onClick={handleNodeClick}
+              >
+                {data.label}
+              </button>
             </h3>
             {data.isComingSoon && (
               <span className="text-[8px] sm:text-[10px] font-bold text-slate-500 uppercase tracking-widest bg-slate-800/50 px-1.5 sm:px-2 py-0.5 rounded-full border border-white/5 shrink-0">
@@ -91,7 +90,7 @@ export function SimpleRoadmap({ data, depth = 0, onSelect }: SimpleRoadmapProps)
             exit={{ opacity: 0, height: 0 }}
             className="overflow-hidden flex flex-col gap-3 sm:gap-4 mt-3 sm:mt-4"
           >
-            {data.children?.map((child: any) => (
+            {data.children?.map((child) => (
               <SimpleRoadmap key={child.id} data={child} depth={depth + 1} onSelect={onSelect} />
             ))}
           </motion.div>
